@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferme Sangaré</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f2f7ed;margin:0;padding:15px}
+h1{text-align:center;color:#1b5e20}
+.carte{background:white;padding:15px;margin:12px auto;max-width:600px;border-radius:12px;box-shadow:0 2px 8px #0002}
+input,select,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}
+button{background:#2e7d32;color:white;border:0;border-radius:8px;font-weight:bold}
+.total{font-size:20px;font-weight:bold;text-align:center}
+.suppr{background:#c62828;width:auto;padding:5px 10px;float:right}
+</style>
+</head>
+<body>
+<h1>🐔 FERME SANGARÉ</h1>
+<div class="carte"><div class="total" id="resume"></div></div>
+<div class="carte">
+<h2>Ajouter une opération</h2>
+<select id="type">
+<option value="Vente">Vente</option>
+<option value="Dépense">Dépense</option>
+<option value="Oeufs">Production d'oeufs</option>
+<option value="Poules">Nombre de poules</option>
+</select>
+<input id="nom" placeholder="Ex : Vente de 10 poulets">
+<input id="montant" type="number" placeholder="Montant en FCFA ou quantité">
+<input id="date" type="date">
+<button onclick="ajouter()">Enregistrer</button>
+</div>
+<div class="carte"><h2>Historique</h2><ul id="liste"></ul></div>
+<script>
+let donnees=JSON.parse(localStorage.getItem("fermeSangare")||"[]");
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+function ajouter(){
+let type=document.getElementById("type").value;
+let nom=document.getElementById("nom").value.trim();
+let montant=Number(document.getElementById("montant").value);
+let date=document.getElementById("date").value;
+if(!nom||!montant){alert("Remplis le nom et le montant");return;}
+donnees.unshift({type,nom,montant,date});
+localStorage.setItem("fermeSangare",JSON.stringify(donnees));
+document.getElementById("nom").value="";
+document.getElementById("montant").value="";
+afficher();
+}
+function supprimer(i){
+if(confirm("Supprimer cette ligne ?")){
+donnees.splice(i,1);
+localStorage.setItem("fermeSangare",JSON.stringify(donnees));
+afficher();
+}}
+function afficher(){
+let ventes=0,depenses=0,oeufs=0,html="";
+donnees.forEach((d,i)=>{
+if(d.type==="Vente")ventes+=d.montant;
+if(d.type==="Dépense")depenses+=d.montant;
+if(d.type==="Oeufs")oeufs+=d.montant;
+html+=`<li><b>${d.type}</b> : ${d.nom}<br>${d.montant.toLocaleString()} - ${d.date}<button class="suppr" onclick="supprimer(${i})">X</button></li>`;
+});
+document.getElementById("liste").innerHTML=html||"<li>Aucune opération</li>";
+document.getElementById("resume").innerHTML=`Ventes : ${ventes.toLocaleString()} FCFA<br>Dépenses : ${depenses.toLocaleString()} FCFA<br>Bénéfice : ${(ventes-depenses).toLocaleString()} FCFA<br>Oeufs produits : ${oeufs.toLocaleString()}`;
+}
+afficher();
+</script>
+</body>
+</html>
